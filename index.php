@@ -288,9 +288,9 @@ $mejaLabel = str_pad((string) $mejaParam, 2, '0', STR_PAD_LEFT);
           </div>
 
           <div class="no-print" style="display:flex; flex-direction:column; gap:0.6rem;">
-            <button type="button" class="btn-primary" id="btn-print-receipt">Unduh / Simpan Struk</button>
+            <button type="button" class="btn-primary" id="btn-download-receipt">Unduh / Simpan Struk (PNG)</button>
+            <button type="button" class="btn-secondary" id="btn-print-receipt">Cetak / Simpan PDF</button>
             <button type="button" class="btn-secondary" id="btn-order-again">Pesan Lagi</button>
-            <p class="helper-note" style="margin:0.2rem 0 0;">Di jendela cetak, pilih "Simpan sebagai PDF" untuk menyimpan struk.</p>
           </div>
         </div>
       </div>

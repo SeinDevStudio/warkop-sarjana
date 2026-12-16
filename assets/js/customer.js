@@ -8,6 +8,7 @@
     category: 'Semua',
     cart: JSON.parse(localStorage.getItem('ws_cart') || '{}'),
     activeOrderKode: localStorage.getItem('ws_last_kode') || '',
+    lastOrder: null,
     pollReceiptTimer: null,
     pollMenuTimer: null,
   };
@@ -234,6 +235,7 @@
   }
 
   function renderReceipt(order) {
+    state.lastOrder = order;
     document.getElementById('receipt-customer-inline').textContent = order.namaPelanggan;
     document.getElementById('receipt-kode').textContent = order.kodePesanan;
     document.getElementById('receipt-meja').textContent = pad2(order.nomorMeja);
@@ -472,6 +474,129 @@
   document.getElementById('btn-confirm-ewallet-fail').addEventListener('click', () => processPayment(true));
   document.getElementById('btn-cancel-ewallet').addEventListener('click', () => {
     document.getElementById('dialog-ewallet').close();
+  });
+
+  function downloadReceiptPng(order) {
+    if (!order) return;
+    const items = order.items || [];
+    const width = 640;
+    const lineH = 34;
+    const baseHeight = 470 + items.length * lineH + (order.catatan ? 42 : 0);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = baseHeight;
+    const ctx = canvas.getContext('2d');
+
+    // Background & Card
+    ctx.fillStyle = '#FAF7F2';
+    ctx.fillRect(0, 0, width, baseHeight);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#E8E0D5';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(24, 24, width - 48, baseHeight - 48, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    // Header
+    ctx.fillStyle = '#3E2723';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Warkop Sarjana', width / 2, 74);
+
+    // LUNAS Badge
+    ctx.fillStyle = '#2E7D32';
+    ctx.beginPath();
+    ctx.roundRect(width / 2 - 55, 92, 110, 30, 15);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('LUNAS', width / 2, 112);
+
+    ctx.fillStyle = '#2B211E';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('Struk Pembayaran Digital', width / 2, 150);
+
+    // Divider
+    const drawDash = (y) => {
+      ctx.save();
+      ctx.strokeStyle = '#D7CCC8';
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(52, y);
+      ctx.lineTo(width - 52, y);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawRow = (label, value, y, boldVal = true) => {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#6D5D57';
+      ctx.font = '16px sans-serif';
+      ctx.fillText(label, 52, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#2B211E';
+      ctx.font = (boldVal ? 'bold ' : '') + '16px sans-serif';
+      ctx.fillText(String(value), width - 52, y);
+    };
+
+    drawDash(172);
+    let y = 204;
+    drawRow('ID Pesanan', order.kodePesanan, y); y += 30;
+    drawRow('Pelanggan', order.namaPelanggan, y); y += 30;
+    drawRow('Nomor Meja', 'Meja ' + pad2(order.nomorMeja), y); y += 30;
+    drawRow('Waktu', order.tanggal, y); y += 30;
+    drawRow('Metode Bayar', order.metode || 'QRIS', y); y += 22;
+
+    drawDash(y);
+    y += 32;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#3E2723';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('Detail Pesanan', 52, y);
+    y += 28;
+
+    for (const it of items) {
+      drawRow(`${it.jumlah}x ${it.namaMenu}`, formatRupiah(it.subtotal), y, false);
+      y += lineH;
+    }
+
+    if (order.catatan && order.catatan.trim() !== '') {
+      drawRow('Catatan', order.catatan, y, false);
+      y += 34;
+    }
+
+    drawDash(y - 6);
+    y += 28;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#2B211E';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('Total Dibayar', 52, y);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#3E2723';
+    ctx.fillText(formatRupiah(order.total), width - 52, y);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6D5D57';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('Terima kasih telah memesan di Warkop Sarjana!', width / 2, baseHeight - 44);
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `struk-${order.kodePesanan}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+  }
+
+  document.getElementById('btn-download-receipt').addEventListener('click', () => {
+    downloadReceiptPng(state.lastOrder);
   });
 
   document.getElementById('btn-print-receipt').addEventListener('click', () => window.print());
