@@ -1,13 +1,12 @@
 {
   "version": 2,
   "functions": {
-    "index.php": { "runtime": "vercel-php@0.7.3" },
-    "qr-meja.php": { "runtime": "vercel-php@0.7.3" },
-    "api/*.php": { "runtime": "vercel-php@0.7.3" },
-    "staff/*.php": { "runtime": "vercel-php@0.7.3" }
+    "api/router.php": {
+      "runtime": "vercel-php@0.7.3"
+    }
   },
-  "routes": [
-    { "src": "/assets/(.*)", "dest": "/assets/$1" },
-    { "src": "/(.*)", "dest": "/$1" }
+  "rewrites": [
+    { "source": "/assets/(.*)", "destination": "/assets/$1" },
+    { "source": "/(.*)", "destination": "/api/router.php" }
   ]
 }
