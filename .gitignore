@@ -1,0 +1,5 @@
+.env
+database/*.sqlite
+database/*.sqlite-journal
+node_modules/
+.vercel/

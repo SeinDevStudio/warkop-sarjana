@@ -1,0 +1,83 @@
+/* Design System Tokens — Tabel 4.1 Spesifikasi Identitas Visual Warkop Sarjana */
+:root {
+  --ws-primary: #3E2723;
+  --ws-primary-hover: #2E1B18;
+  --ws-primary-soft: #EFEBE9;
+  --ws-accent: #8D6E63;
+
+  --ws-bg: #FAF7F2;
+  --ws-surface: #FFFFFF;
+  --ws-surface-muted: #F5F1EA;
+  --ws-border: #E8E0D5;
+
+  --ws-text: #2B211E;
+  --ws-text-muted: #6D5D57;
+
+  --ws-success: #2E7D32;
+  --ws-success-bg: #D5E8D4;
+
+  --ws-process: #9A7B16;
+  --ws-process-bg: #FFF2CC;
+  --ws-process-border: #D6B656;
+
+  --ws-danger: #B85450;
+  --ws-danger-bg: #FDECEA;
+
+  --ws-radius-sm: 8px;
+  --ws-radius-md: 12px;
+  --ws-radius-lg: 16px;
+  --ws-radius-pill: 999px;
+
+  --ws-shadow-sm: 0 2px 8px rgba(62, 39, 35, 0.06);
+  --ws-shadow-md: 0 8px 24px rgba(62, 39, 35, 0.10);
+
+  --ws-font: 'Plus Jakarta Sans', 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--ws-font);
+  background-color: var(--ws-bg);
+  color: var(--ws-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+/* Native <dialog> scroll containment & backdrop (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  border: none;
+  border-radius: var(--ws-radius-lg);
+  padding: 0;
+  box-shadow: var(--ws-shadow-md);
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  max-width: min(440px, calc(100vw - 2rem));
+  width: 100%;
+}
+
+dialog::backdrop {
+  background-color: rgba(30, 18, 15, 0.55);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
