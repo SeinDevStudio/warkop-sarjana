@@ -22,7 +22,7 @@ if ($method === 'GET') {
         $params[] = "%{$q}%";
         $params[] = "%{$q}%";
     }
-    $sql .= ' ORDER BY CASE kategori WHEN "Kopi" THEN 1 WHEN "Non-Kopi" THEN 2 WHEN "Makanan" THEN 3 ELSE 4 END, idMenu ASC';
+    $sql .= " ORDER BY CASE kategori WHEN 'Kopi' THEN 1 WHEN 'Non-Kopi' THEN 2 WHEN 'Makanan' THEN 3 ELSE 4 END, idMenu ASC";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
