@@ -30,5 +30,8 @@ if (!isset($routeMap[$uriPath])) {
 
 $target = $routeMap[$uriPath];
 $_SERVER['SCRIPT_NAME'] = $uriPath;
+if (!str_starts_with($uriPath, '/api/')) {
+    header('Content-Type: text/html; charset=utf-8');
+}
 chdir(dirname($target));
 require $target;
